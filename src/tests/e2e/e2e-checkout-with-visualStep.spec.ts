@@ -7,7 +7,7 @@
  *   5. From the cart, proceed through checkout step one and checkout step two.
  *   6. Enter the customer details and complete the order.
  */
-
+                                                
 // DataGenerated
 // Fixture. - loginPage
 
