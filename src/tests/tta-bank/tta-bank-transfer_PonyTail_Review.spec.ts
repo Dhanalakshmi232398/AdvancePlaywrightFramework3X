@@ -79,7 +79,7 @@ test.describe('@P0 @Regression TTA Bank transfers', () => {
             const resetDialogHandled = new Promise<void>((resolve, reject) => {
                 const handleResetDialog = async (dialog: Dialog) => {
                     try {
-                        expect(dialog.type()).toBe('confirm');
+                        expect(await dialog.type()).toBe('confirm');
                         expect(dialog.message()).toMatch(/reset/i);
                         // Keep the native dialog visible briefly in headed runs.
                         await new Promise<void>((resolve) => setTimeout(resolve, 2000));

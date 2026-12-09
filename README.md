@@ -6,7 +6,7 @@ Target application for the example specs: `https://app.thetestingacademy.com/pla
 
 ## Requirements
 
-- Node.js 18+ (CI runs the current LTS)
+- Node.js 18.18+ (CI runs the current LTS)
 - npm
 - Optional: MySQL if you want to use the database reader
 
@@ -43,7 +43,7 @@ cp .env.example .env
 
 ## Running tests
 
-`package.json` intentionally defines no npm scripts, so drive Playwright directly:
+Run Playwright directly:
 
 ```bash
 npx playwright test                 # full suite, all browsers in the config
@@ -53,6 +53,21 @@ npx playwright test --headed
 npx playwright test --grep @smoke   # tag filters
 npx playwright show-report
 ```
+
+## Linting
+
+Run the Playwright-specific ESLint checks on TypeScript source files:
+
+```bash
+npm run lint
+```
+
+The checks cover the project's API, fixture, page, test, and utility modules.
+Playwright-specific test rules apply under `src/tests/`; JavaScript, CommonJS,
+ES modules, generated reports, and other non-TypeScript files are ignored.
+
+In a clone, run `npm ci` or `npm install` to enable the Git pre-push hook.
+Each push runs `npm run lint` first.
 
 Type-check the whole project without emitting output:
 
@@ -79,11 +94,13 @@ src/
     dbReadter.ts          MySQL reader (async, mysql2)
     generateExcel.js      Script that writes test-data/login-data.xlsx
 tests/                 Playwright's testDir
-docs/  rules/          Reserved, currently empty
+docs/                 Project documentation
+rules/                Code review gates and guidance for the framework
 learnings/             Post-mortem notes
 ```
 
-`src/config`, `src/fixtures`, `src/api` and `src/testdata` are placeholder directories and currently contain no files.
+The [rules directory](./rules/README.md) contains the baseline code review gates
+for this framework.
 
 ## Page objects
 

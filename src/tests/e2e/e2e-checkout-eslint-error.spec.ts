@@ -13,6 +13,13 @@ test('should add an item to the cart', async ({ loginPage, inventoryPage, cartPa
     expect(await cartPage.rowCount()).toBe(1);
 });
 
+/* eslint-disable playwright/no-skipped-test, playwright/no-wait-for-timeout, playwright/no-force-option */
+test.skip('demonstrates scoped ESLint suppressions', async ({ page }) => {
+    await page.waitForTimeout(1_000);
+    await page.getByRole('button', { name: 'Checkout' }).click({ force: true });
+    expect(true).toBe(true);
+});
+/* eslint-enable playwright/no-skipped-test, playwright/no-wait-for-timeout, playwright/no-force-option */
 
 /* execution command to check for eslint errors in this file:
 npm exec eslint -- src/tests/e2e/e2e-checkout-eslint-error.spec.ts

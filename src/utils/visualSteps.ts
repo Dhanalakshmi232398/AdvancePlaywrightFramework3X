@@ -12,7 +12,7 @@
  * numbering) and attach the PNG under that exact name.
  */
 
-import { test, type Page, type TestInfo } from '@playwright/test';
+import { test, type Locator, type Page, type TestInfo } from '@playwright/test';
 
 // Per-test step counter. WeakMap so it's scoped to each TestInfo and never
 // leaks across tests (each test gets a fresh TestInfo → fresh count from 0).
@@ -29,6 +29,7 @@ export async function visualStep(
     page: Page,
     title: string,
     body: () => Promise<void>,
+    maskLocators: Locator[] = [],
 ): Promise<void> {
     await test.step(title, async () => {
         await body();
@@ -38,7 +39,10 @@ export async function visualStep(
         stepCounters.set(info, index + 1);
 
         await info.attach(`step-${index}-${slugify(title)}`, {
-            body: await page.screenshot(),
+            body: await page.screenshot({
+                mask: [page.locator('input[type="password"]'), ...maskLocators],
+                maskColor: '#000000',
+            }),
             contentType: 'image/png',
         });
     });

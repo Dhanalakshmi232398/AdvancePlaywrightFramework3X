@@ -20,7 +20,7 @@ export class LoginPage extends BasePage {
     private readonly passwordInput: Locator;
     private readonly loginButton: Locator;
     private readonly errorBox: Locator;
-    private readonly loginCredentialsHint: Locator;
+    private readonly passwordHintLocator: Locator;
 
     constructor(page: Page) {
         super(page, 'LoginPage');
@@ -28,7 +28,12 @@ export class LoginPage extends BasePage {
         this.passwordInput = page.locator('[data-test="password"]');
         this.loginButton = page.locator('[data-test="login-button"]');
         this.errorBox = page.locator('[data-test="error"]');
-        this.loginCredentialsHint = page.locator('[data-test="login-credentials"]');
+        this.passwordHintLocator = page.getByText('Password for all users:', { exact: true })
+            .locator('xpath=..');
+    }
+
+    get passwordHint(): Locator {
+        return this.passwordHintLocator;
     }
 
     async open(): Promise<void> {
@@ -36,15 +41,27 @@ export class LoginPage extends BasePage {
         await this.goto(LoginPage.PATH);
     }
 
-    async loginAs(username: string, password: string): Promise<void> {
-        this.log.info(`loginAs ${username}`);
-        await this.open();
+    async fillCredentials(username: string, password: string): Promise<void> {
         await this.el.fill(this.usernameInput, username);
         await this.el.fill(this.passwordInput, password);
+    }
+
+    async assertPasswordIsMasked(): Promise<void> {
+        await expect(this.passwordInput).toHaveAttribute('type', 'password');
+    }
+
+    async submitLogin(): Promise<void> {
         await this.el.click(this.loginButton);
         await expect.poll(async () => (
             this.page.url().includes('/inventory') || await this.errorBox.isVisible()
         )).toBe(true);
+    }
+
+    async loginAs(username: string, password: string): Promise<void> {
+        this.log.info(`loginAs ${username}`);
+        await this.open();
+        await this.fillCredentials(username, password);
+        await this.submitLogin();
     }
 
     async waitForLoginButtonHidden(): Promise<void> {

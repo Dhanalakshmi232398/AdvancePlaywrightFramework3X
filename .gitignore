@@ -10,3 +10,4 @@ node_modules/
 /.deflaky/
 /tta-report/
 /logs/
+/reports/e2e-shard-*/

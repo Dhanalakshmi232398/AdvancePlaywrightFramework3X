@@ -120,7 +120,7 @@ class CustomTTAReporter implements Reporter {
     onBegin(config: FullConfig, suite: Suite): void {
         const now = new Date();
         this.runId = `${now.getFullYear()}${String(now.getMonth() + 1).padStart(2, '0')}${String(now.getDate()).padStart(2, '0')}_${String(now.getHours()).padStart(2, '0')}${String(now.getMinutes()).padStart(2, '0')}${String(now.getSeconds()).padStart(2, '0')}`;
-        this.outputFile = `tta-report/report_${this.runId}.html`;
+        this.outputFile = path.join(this.resolveReportDirectory(), `report_${this.runId}.html`);
         this.config = config;
         this.startTime = new Date();
         const totalTests = suite.allTests().length;
@@ -273,7 +273,8 @@ class CustomTTAReporter implements Reporter {
         for (const attachment of result.attachments) {
             if (attachment.contentType === 'image/png') {
                 const screenshotName = `screenshot_${testIndex}_${screenshots.length + 1}.png`;
-                const destPath = path.join('tta-report', 'screenshots', screenshotName);
+                const reportDir = this.resolveReportDirectory();
+                const destPath = path.join(reportDir, 'screenshots', screenshotName);
                 const destDir = path.dirname(destPath);
                 if (!fs.existsSync(destDir)) {
                     fs.mkdirSync(destDir, { recursive: true });
@@ -295,7 +296,8 @@ class CustomTTAReporter implements Reporter {
 
             if (attachment.contentType === 'video/webm' && attachment.path) {
                 const videoName = `video_${testIndex}.webm`;
-                const destPath = path.join('tta-report', 'videos', videoName);
+                const reportDir = this.resolveReportDirectory();
+                const destPath = path.join(reportDir, 'videos', videoName);
                 const destDir = path.dirname(destPath);
                 if (!fs.existsSync(destDir)) {
                     fs.mkdirSync(destDir, { recursive: true });
@@ -310,7 +312,8 @@ class CustomTTAReporter implements Reporter {
 
             if (attachment.name === 'trace' && attachment.path) {
                 const traceName = `trace_${testIndex}.zip`;
-                const destPath = path.join('tta-report', 'traces', traceName);
+                const reportDir = this.resolveReportDirectory();
+                const destPath = path.join(reportDir, 'traces', traceName);
                 const destDir = path.dirname(destPath);
                 if (!fs.existsSync(destDir)) {
                     fs.mkdirSync(destDir, { recursive: true });
@@ -546,7 +549,7 @@ class CustomTTAReporter implements Reporter {
         meta?: { browser?: string; workers?: number };
     }): Promise<string> {
         this.runId = input.runId;
-        this.outputFile = `tta-report/report_${input.runId}.html`;
+        this.outputFile = path.join(this.resolveReportDirectory(), `report_${input.runId}.html`);
         this.startTime = input.startTime;
         this.endTime = input.endTime;
         this.testResults = input.tests;
@@ -555,6 +558,12 @@ class CustomTTAReporter implements Reporter {
 
         await this.generateReport();
         return this.outputFile;
+    }
+
+    private resolveReportDirectory(): string {
+        return process.env.TTA_REPORT_DIR
+            ? path.resolve(process.env.TTA_REPORT_DIR)
+            : path.resolve('tta-report');
     }
 
     private formatTime(date: Date): string {

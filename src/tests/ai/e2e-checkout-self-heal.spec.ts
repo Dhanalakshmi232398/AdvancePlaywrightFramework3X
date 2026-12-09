@@ -1,40 +1,38 @@
+/**
+ * Demonstrates locator self-healing: a deliberately stale checkout selector
+ * fails, and the automatic fixture records verified locator suggestions.
+ */
+
 import { expect, test } from '@fixtures/test-base';
-import { DataGenerator } from '@utils/DataGenerator';
+import { visualStep } from '@utils/visualSteps';
 
 const FIRST_ITEM_ID = 'test-allthethings-tshirt-red';
+const STALE_CHECKOUT_BUTTON = '[data-test="checkout-button"]';
 
-test.describe('@Regression E2E @Checkout Self-Heal Feature', () => {
-    test('suggests a replacement for a broken checkout locator', async ({
+test.describe('@AI E2E @Checkout Checkout with a broken locator (self-heal demo)', () => {
+    test('should report suggestions for a stale checkout locator', async ({
         page,
         validLogin,
         inventoryPage,
         cartPage,
         checkoutStepOnePage,
-        checkoutStepTwoPage,
-        checkoutCompletePage,
-    }, testInfo) => {
-        await inventoryPage.assertLoaded();
-        await inventoryPage.addToCart(FIRST_ITEM_ID);
-        await cartPage.open();
-        await cartPage.checkout();
-        await checkoutStepOnePage.assertLoaded();
+    }) => {
+        test.fail(true, 'The stale checkout locator is expected to fail for the self-heal demo.');
+        void validLogin;
 
-        const generation = await DataGenerator.checkoutCustomerFromAIWithSource();
-        await testInfo.attach('ai-data', {
-            body: JSON.stringify(generation),
-            contentType: 'application/json',
+        await visualStep(page, 'Inventory: add first item to cart', async () => {
+            await inventoryPage.assertLoaded();
+            await inventoryPage.addToCart(FIRST_ITEM_ID);
         });
-        await checkoutStepOnePage.fillGuest(generation.customer);
-        await expect(page.locator('[data-test="firstName"]')).toHaveValue(generation.customer.firstName);
-        await expect(page.locator('[data-test="lastName"]')).toHaveValue(generation.customer.lastName);
-        await expect(page.locator('[data-test="postalCode"]')).toHaveValue(generation.customer.postalCode);
 
-        await checkoutStepOnePage.continue();
-        await checkoutStepTwoPage.assertLoaded();
+        await visualStep(page, 'Cart: verify one item', async () => {
+            await cartPage.open();
+            expect(await cartPage.rowCount()).toBe(1);
+        });
 
-        await checkoutStepTwoPage.finish();
-        await checkoutCompletePage.assertOrderComplete();
-
-        await page.locator('[data-test="orderConfirmationMessage"]').waitFor({ timeout: 1_500 });
+        await visualStep(page, 'Cart: click checkout with stale locator', async () => {
+            await page.locator(STALE_CHECKOUT_BUTTON).click({ timeout: 5_000 });
+            await checkoutStepOnePage.assertLoaded();
+        });
     });
 });
