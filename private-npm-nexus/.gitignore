@@ -1,0 +1,8 @@
+**/node_modules/
+**/dist/
+**/playwright-report/
+**/test-results/
+**/tta-report/
+**/.npmrc
+**/.env
+**/*.tgz
